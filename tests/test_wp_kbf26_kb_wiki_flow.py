@@ -6,7 +6,7 @@ AC2 activation syncs the classic config, preserving the rest, and records it;
 AC3 lifecycle session-end syncs an enabled wiki;
 AC4 no command cites a nonexistent path;
 AC5 a worktree without kb.db never gets a silent empty KB;
-AC6 regression of the k2-project_3Sigma-Alterra case.
+AC6 regression of the acme-advisory-project case.
 """
 
 from __future__ import annotations
@@ -463,7 +463,7 @@ def test_ac5_missing_db_outside_git_fails_closed(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# AC6 — regression of the k2-project_3Sigma-Alterra case
+# AC6 — regression of the acme-advisory-project case
 # ---------------------------------------------------------------------------
 
 K2_DOMAINS = [
@@ -478,7 +478,7 @@ def _k2_fixture(tmp_path: Path) -> Path:
     project.mkdir()
     copy_template(project)
     config = legacy_config(
-        load_config(project), slug="k2-3sigma-alterra", name="3Sigma-Alterra",
+        load_config(project), slug="acme-advisory", name="Acme Advisory",
         domains=[name for name, _ in K2_DOMAINS],
     )
     write_config(project, config)
@@ -487,7 +487,7 @@ def _k2_fixture(tmp_path: Path) -> Path:
     source_dir = project / ".kb" / "sources" / K2_SOURCE_ID
     source_dir.mkdir(parents=True)
     source_file = source_dir / "brief.txt"
-    source_file.write_text("Alterra briefing.\n", encoding="utf-8")
+    source_file.write_text("Acme Advisory briefing.\n", encoding="utf-8")
     conn = sqlite3.connect(project / ".kb" / "kb.db")
     conn.execute(
         "INSERT INTO sources(source_id, filename, original_path, stored_path, content_hash, file_size, "
@@ -515,7 +515,7 @@ def _k2_fixture(tmp_path: Path) -> Path:
             category = "PENDENCIA" if (domain, index) in pending else ("FATO", "DECISAO", "APRENDIZADO")[index % 3]
             rows.append(
                 {
-                    "id": f"K2-3SIGMA-ALTERRA-KB-{len(rows) + 1:04d}",
+                    "id": f"ACME-ADVISORY-KB-{len(rows) + 1:04d}",
                     "category": category,
                     "domain": domain,
                     "title": f"{domain} record {index}",
@@ -589,8 +589,8 @@ def test_ac6_k2_regression(tmp_path: Path) -> None:
         (entry["candidate_id"], [item["record_id"] for item in entry["excluded_records"]])
         for entry in publication["records_held_back"]
     ) == [
-        ("wc-paquistao-domain_overview-8a7222", ["K2-3SIGMA-ALTERRA-KB-0001"]),
-        ("wc-product-domain_overview-a87921", ["K2-3SIGMA-ALTERRA-KB-0035"]),
+        ("wc-paquistao-domain_overview-8a7222", ["ACME-ADVISORY-KB-0001"]),
+        ("wc-product-domain_overview-a87921", ["ACME-ADVISORY-KB-0035"]),
     ]
     assert sorted(live_pages(project)) == [
         "metodo/overview.md",
@@ -655,15 +655,15 @@ def test_init_flags_render_config_seed_and_id_prefix(tmp_path: Path) -> None:
     assert "unresolved placeholders" in no_slug.stderr
     assert kb(project, "init", "--slug", "Bad Slug", check=False).returncode != 0
 
-    kb(project, "init", "--name", "Gauss Labs", "--slug", "gauss-labs", "--domains", "quant,ops",
+    kb(project, "init", "--name", "Northstar Labs", "--slug", "northstar-labs", "--domains", "quant,ops",
        "--seed", "seed/project_seed.jsonl")
     config = load_config(project)
-    assert config["project"]["name"] == "Gauss Labs"
-    assert config["project"]["slug"] == "gauss-labs"
-    assert config["project"]["id_prefix"] == "GAUSS-LABS"
+    assert config["project"]["name"] == "Northstar Labs"
+    assert config["project"]["slug"] == "northstar-labs"
+    assert config["project"]["id_prefix"] == "NORTHSTAR-LABS"
     assert config["domains"] == ["quant", "ops"]
     ids = sorted(row["id"] for row in kb_json(project, "list"))
-    assert ids == [f"GAUSS-LABS-KB-000{n}" for n in range(1, 6)]
+    assert ids == [f"NORTHSTAR-LABS-KB-000{n}" for n in range(1, 6)]
     assert not any("{{" in json.dumps(row) for row in kb_json(project, "list"))
 
     kb(project, "init", "--id-prefix", "")
